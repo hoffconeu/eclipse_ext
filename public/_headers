@@ -44,3 +44,7 @@
 /test-download.txt
     Content-Type: text/plain; charset=utf-8
     Content-Disposition: attachment; filename="test-download.txt"
+
+/oje-eclipse-plugin-1.0.14.txt
+    Content-Type: application/octet-stream
+    Content-Disposition: attachment; filename="oje-eclipse-plugin-1.0.14.txt"

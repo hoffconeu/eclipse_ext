@@ -113,6 +113,13 @@ Die derzeitige Update-Site lautet:
 https://eclipse-ext.pages.dev/repository/
 ```
 
+Das Plug-in-Artefakt der Version 1.0.14 ist zusaetzlich als unveraenderter
+Binaerdownload mit `.txt`-Endung erreichbar:
+`https://eclipse-ext.pages.dev/oje-eclipse-plugin-1.0.14.txt`.
+Fuer den Originalnamen in `com.oje.eclipse.hello_1.0.14.202612081010.jar`
+umbenennen. SHA-256: `82b31fe8fb081a82afb6ada5d27a208cda95d84b268ec8e59e5bea40e909b33f`.
+Die einzelne JAR ersetzt keine vollstaendige p2-Installation.
+
 Die bisherige Origin-Adresse `https://ext.oje.me/repository/` bleibt als
 serverseitige Alternative bestehen.
 
