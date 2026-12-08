@@ -130,12 +130,16 @@ Cloudflare-Pages-Site synchronisiert und kann einen aelteren Stand enthalten:
 https://raw.githubusercontent.com/hoffconeu/eclipse_ext/gh-pages/repository/
 ```
 
-Fuer eine lokale Installation kann die fertige Update-Site als ZIP geladen
+Fuer eine lokale Installation kann die aktuelle Update-Site als ZIP geladen
 und in Eclipse ueber `Add...` -> `Archive...` ausgewaehlt werden:
 
 ```text
-https://raw.githubusercontent.com/hoffconeu/eclipse_ext/gh-pages/oje-eclipse-update-site.zip
+https://eclipse-ext.pages.dev/oje-eclipse-update-site-1.0.14.zip
 ```
+
+Das ZIP enthaelt p2-Metadaten, Plug-in und Feature der Version 1.0.14.
+SHA-256: `b22860fe41a62700a645cd10acc1915e62328a67e07c77941aeb848fbd717871`.
+Die aeltere GitHub-Raw-ZIP kann einen anderen Stand enthalten.
 
 Freigegebene Fehlermeldungen, Logs und Screenshots koennen ueber den durch
 Cloudflare Access geschuetzten Diagnosebereich gesendet werden:
