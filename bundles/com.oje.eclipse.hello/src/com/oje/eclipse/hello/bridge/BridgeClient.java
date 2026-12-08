@@ -56,7 +56,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.texteditor.ITextEditor;
 
-/** Opt-in Eclipse bridge. Inbound proposals edit a buffer only after explicit local acceptance. */
+/** Opt-in Eclipse bridge. Direct buffer edits require a separate session-scoped local opt-in. */
 public final class BridgeClient {
     private static final BridgeClient INSTANCE = new BridgeClient();
     private static final String BASE = "https://eclipse-ext.pages.dev/eclipse-device-api?action=";
@@ -64,6 +64,7 @@ public final class BridgeClient {
     private static final String SERVER_PIN = "8d52a5d0abc7cee905afd3693dbf3c5f76cabf89e315f41154e0d3fa27e8c466";
     private static final String TITLE_MARK = " [OJE Codex: LESEN AKTIV]";
     private static final String FAST_MARK = " [LINKS/VORSCHLAG OHNE FRAGE]";
+    private static final String DIRECT_MARK = " [DIREKTUEBERNAHME AKTIV]";
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread thread = new Thread(r, "OJE Codex bridge poll"); thread.setDaemon(true); return thread;
@@ -71,6 +72,7 @@ public final class BridgeClient {
     private final Map<IEditorPart, String> editorIds = new IdentityHashMap<>();
     private volatile boolean active;
     private volatile boolean skipConfirmations;
+    private volatile boolean directApply;
     private ScheduledFuture<?> polling;
     private PublicKey serverPublic;
     private PublicKey recipientPublic;
@@ -83,6 +85,12 @@ public final class BridgeClient {
     public static BridgeClient get() { return INSTANCE; }
     public boolean isActive() { return active; }
     public boolean skipsConfirmations() { return active && skipConfirmations; }
+    public boolean directlyApplies() { return active && directApply; }
+    public void setDirectApply(boolean enabled) {
+        if (!active) throw new IllegalStateException("Bitte zuerst den Codex-Lesezugriff starten.");
+        directApply = enabled;
+        Display.getDefault().syncExec(this::updateTitles);
+    }
     public void setSkipConfirmations(boolean enabled) {
         if (!active) throw new IllegalStateException("Bitte zuerst den Codex-Lesezugriff starten.");
         skipConfirmations = enabled;
@@ -113,6 +121,7 @@ public final class BridgeClient {
     public synchronized void start() throws Exception {
         if (active) return;
         skipConfirmations = false;
+        directApply = false;
         loadPinnedKeys(); loadDevice();
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(3072);
@@ -133,6 +142,7 @@ public final class BridgeClient {
     public synchronized void stop() {
         active = false;
         skipConfirmations = false;
+        directApply = false;
         proposalPrivate = null;
         seenProposals.clear();
         if (polling != null) polling.cancel(false);
@@ -153,7 +163,11 @@ public final class BridgeClient {
                 if (line.isBlank() || !active) continue;
                 String[] fields = line.split("\\t", -1);
                 if (fields.length == 3 && "P".equals(fields[0])) {
-                    receiveProposal(fields[1], fields[2]);
+                    receiveProposal(fields[1], fields[2], false);
+                    continue;
+                }
+                if (fields.length == 3 && "A".equals(fields[0])) {
+                    receiveProposal(fields[1], fields[2], true);
                     continue;
                 }
                 if (fields.length == 3 && "L".equals(fields[0])) {
@@ -279,7 +293,7 @@ public final class BridgeClient {
         return result;
     }
 
-    private void receiveProposal(String id, String envelope) throws Exception {
+    private void receiveProposal(String id, String envelope, boolean direct) throws Exception {
         if (!id.matches("[a-f0-9-]{36}") || seenProposals.contains(id)) return;
         if (proposalPrivate == null) { rejectProposal(id); return; }
         String[] parts;
@@ -303,7 +317,8 @@ public final class BridgeClient {
         if (display.isDisposed()) { reportDelivery(id, "ui_error", System.currentTimeMillis() + 110_000); return; }
         display.asyncExec(() -> {
             String outcome;
-            try { outcome = showProposal(parts[1], parts[2], summary, suggested); }
+            try { outcome = direct ? applyProposalDirect(parts[1], parts[2], suggested)
+                : showProposal(parts[1], parts[2], summary, suggested); }
             catch (RuntimeException failure) { outcome = "ui_error"; }
             final String result = outcome;
             scheduler.execute(() -> reportDelivery(id, result, System.currentTimeMillis() + 110_000));
@@ -442,6 +457,22 @@ public final class BridgeClient {
         return "editor_closed";
     }
 
+    private String applyProposalDirect(String editorId, String baseHash, String suggested) {
+        if (!active || Display.getDefault().isDisposed()) return "session_stopped";
+        if (!directApply) return "direct_apply_disabled";
+        for (Editor editor : openEditors()) {
+            if (!editor.id.equals(editorId)) continue;
+            IDocument document = editor.text.getDocumentProvider().getDocument(editor.part.getEditorInput());
+            if (document == null || !baseHash.equals(sha256(document.get()))) return "editor_changed";
+            if (!editor.text.isEditable()) return "editor_read_only";
+            try {
+                document.replace(0, document.getLength(), suggested);
+                return "applied_to_buffer";
+            } catch (BadLocationException exception) { return "ui_error"; }
+        }
+        return "editor_closed";
+    }
+
     private static String sha256(String text) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
@@ -454,9 +485,11 @@ public final class BridgeClient {
         for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
             if (window.getShell() == null || window.getShell().isDisposed()) continue;
             String current = window.getShell().getText();
+            if (current.endsWith(DIRECT_MARK)) current = current.substring(0, current.length() - DIRECT_MARK.length());
             if (current.endsWith(FAST_MARK)) current = current.substring(0, current.length() - FAST_MARK.length());
             if (current.endsWith(TITLE_MARK)) current = current.substring(0, current.length() - TITLE_MARK.length());
-            String next = current + (active ? TITLE_MARK + (skipConfirmations ? FAST_MARK : "") : "");
+            String next = current + (active ? TITLE_MARK + (skipConfirmations ? FAST_MARK : "")
+                + (directApply ? DIRECT_MARK : "") : "");
             if (!window.getShell().getText().equals(next)) window.getShell().setText(next);
         }
     }

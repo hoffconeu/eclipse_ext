@@ -7,7 +7,10 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {generateKeyPairSync, privateDecrypt, createDecipheriv, constants} from 'node:crypto';
 
-test('MCP proposal is encrypted for the current session and never sent in plaintext', {timeout: 20_000}, async () => {
+for (const [toolName, endpoint, expectedStatus] of [
+  ['eclipse_show_proposal', '/local/proposal', 'displayed'],
+  ['eclipse_apply_proposal', '/local/apply-proposal', 'applied_to_buffer']
+]) test(`${toolName} is encrypted for the current session and never sent in plaintext`, {timeout: 20_000}, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'oje-mcp-proposal-'));
   const keys = generateKeyPairSync('rsa', {modulusLength: 3072});
   const publicKey = keys.publicKey.export({format: 'pem', type: 'spki'});
@@ -21,14 +24,14 @@ test('MCP proposal is encrypted for the current session and never sent in plaint
     if (request.url === '/local/proposal-key') {
       response.writeHead(200).end(JSON.stringify({sessionId, publicKey})); return;
     }
-    if (request.url === '/local/proposal') {
+    if (request.url === endpoint) {
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       offered = JSON.parse(Buffer.concat(chunks).toString('utf8'));
       response.writeHead(200).end(JSON.stringify({status: 'queued', id: offered.id})); return;
     }
     if (request.url === `/local/delivery/${offered?.id}`) {
-      response.writeHead(200).end(JSON.stringify({id: offered.id, status: 'displayed'})); return;
+      response.writeHead(200).end(JSON.stringify({id: offered.id, status: expectedStatus})); return;
     }
     response.writeHead(404).end();
   });
@@ -49,11 +52,11 @@ test('MCP proposal is encrypted for the current session and never sent in plaint
       child.once('error', reject);
     });
     child.stdin.write(JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call',
-      params: {name: 'eclipse_show_proposal', arguments: {editor_id: 'b'.repeat(32),
+      params: {name: toolName, arguments: {editor_id: 'b'.repeat(32),
         base_sha256: 'c'.repeat(64), proposed_text: 'SYNTHETIC PROPOSAL', summary: 'synthetic'}}}) + '\n');
     const reply = await response;
     assert.equal(reply.result.isError, undefined);
-    assert.equal(JSON.parse(reply.result.content[0].text).status, 'displayed');
+    assert.equal(JSON.parse(reply.result.content[0].text).status, expectedStatus);
     assert.equal(offered.sessionId, sessionId);
     assert.equal(JSON.stringify(offered).includes('SYNTHETIC PROPOSAL'), false);
     const [header, wrapped, iv, ciphertext, tag] = offered.envelope.split('.');

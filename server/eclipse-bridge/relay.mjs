@@ -129,7 +129,7 @@ const server = createServer(async (req, res) => {
           : r.target.kind === 'list-problems' ? 'problems' : 'read'}${r.target.id ? `\t${r.target.id}` : ''}`);
         for (const [proposalId, item] of proposals) {
           if (item.deviceId === id && item.sessionId === active.get(id).sessionId && item.expires > now())
-            pending.push(`${item.kind === 'open-link' ? 'L' : 'P'}\t${proposalId}\t${item.envelope}`);
+            pending.push(`${item.kind === 'open-link' ? 'L' : item.kind === 'apply-proposal' ? 'A' : 'P'}\t${proposalId}\t${item.envelope}`);
         }
         return signed(res, 200, pending.join('\n'));
       }
@@ -147,10 +147,13 @@ const server = createServer(async (req, res) => {
         if (!item || item.deviceId !== id || item.sessionId !== active.get(id).sessionId)
           return signed(res, 409, 'expired');
         const outcome = body.toString('utf8');
-        if (!['displayed', 'editor_closed', 'editor_changed', 'session_stopped', 'ui_error', 'invalid_payload'].includes(outcome))
+        if (!['displayed', 'applied_to_buffer', 'direct_apply_disabled', 'editor_read_only',
+          'editor_closed', 'editor_changed', 'session_stopped', 'ui_error', 'invalid_payload'].includes(outcome)
+          || (outcome === 'displayed' && item.kind !== 'proposal')
+          || (outcome === 'applied_to_buffer' && item.kind !== 'apply-proposal'))
           return signed(res, 400, 'invalid outcome');
-        deliveryStatus(delivery[1], outcome === 'displayed' ? 'displayed' : 'failed',
-          outcome === 'displayed' ? undefined : outcome);
+        const successful = outcome === 'displayed' || outcome === 'applied_to_buffer';
+        deliveryStatus(delivery[1], successful ? outcome : 'failed', successful ? undefined : outcome);
         proposals.delete(delivery[1]);
         return signed(res, 200, 'accepted');
       }
@@ -173,7 +176,7 @@ const server = createServer(async (req, res) => {
         const session = active.get(live[0]);
         return response(res, 200, JSON.stringify({sessionId: session.sessionId, publicKey: session.proposalKey}));
       }
-      if ((path === '/local/proposal' || path === '/local/open-link') && req.method === 'POST') {
+      if (['/local/proposal', '/local/apply-proposal', '/local/open-link'].includes(path) && req.method === 'POST') {
         if (live.length !== 1) return error(res, 409);
         const input = JSON.parse(body.toString('utf8'));
         if (!/^[a-f0-9-]{36}$/.test(input.id || '') || typeof input.envelope !== 'string'
@@ -181,7 +184,8 @@ const server = createServer(async (req, res) => {
           || input.sessionId !== active.get(live[0]).sessionId || deliveries.has(input.id)
           || !active.get(live[0]).proposalKey || proposals.size >= 20) return error(res, 400);
         proposals.set(input.id, {deviceId: live[0], sessionId: input.sessionId,
-          kind: path === '/local/open-link' ? 'open-link' : 'proposal',
+          kind: path === '/local/open-link' ? 'open-link'
+            : path === '/local/apply-proposal' ? 'apply-proposal' : 'proposal',
           envelope: input.envelope, expires: now() + PROPOSAL_TTL});
         deliveries.set(input.id, {deviceId: live[0], sessionId: input.sessionId,
           status: 'queued', expires: now() + DELIVERY_TTL});

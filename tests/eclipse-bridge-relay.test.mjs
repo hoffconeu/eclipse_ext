@@ -111,6 +111,20 @@ test('synthetic pairing, grant, one-time encrypted read and revocation', {timeou
     assert.equal((await signed('POST', '/device/delivery/' + failedId, 'editor_changed')).status, 200);
     assert.deepEqual(await (await call('/local/delivery/' + failedId, {headers: localHeaders})).json(),
       {id: failedId, status: 'failed', reason: 'editor_changed'});
+    const directId = randomUUID();
+    assert.equal((await call('/local/apply-proposal', {method: 'POST', headers: localHeaders,
+      body: JSON.stringify({id: directId, sessionId: keyReply.sessionId, envelope: proposalEnvelope})})).status, 200);
+    assert.match(await (await signed('GET', '/device/poll')).text(), new RegExp('^A\\t' + directId + '\\t'));
+    assert.equal((await signed('POST', '/device/delivery/' + directId, 'displayed')).status, 400);
+    assert.equal((await signed('POST', '/device/delivery/' + directId, 'applied_to_buffer')).status, 200);
+    assert.deepEqual(await (await call('/local/delivery/' + directId, {headers: localHeaders})).json(),
+      {id: directId, status: 'applied_to_buffer'});
+    const disabledId = randomUUID();
+    assert.equal((await call('/local/apply-proposal', {method: 'POST', headers: localHeaders,
+      body: JSON.stringify({id: disabledId, sessionId: keyReply.sessionId, envelope: proposalEnvelope})})).status, 200);
+    assert.equal((await signed('POST', '/device/delivery/' + disabledId, 'direct_apply_disabled')).status, 200);
+    assert.deepEqual(await (await call('/local/delivery/' + disabledId, {headers: localHeaders})).json(),
+      {id: disabledId, status: 'failed', reason: 'direct_apply_disabled'});
     const linkId = randomUUID();
     const linkEnvelope = encryptEnvelope('SYNTHETIC ADT LINK', proposalPublic);
     const linkOffer = await call('/local/open-link', {method: 'POST', headers: localHeaders,

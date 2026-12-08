@@ -1,4 +1,4 @@
-# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker und ADT-Links (1.0.13)
+# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker und ADT-Links (1.0.14)
 
 Hinweis zu 1.0.12: `eclipse_list_open_editors` liefert zusaetzlich Editor- und
 Input-Typ, Workbench-Editor-ID sowie (falls verfuegbar) Input-URI. Diese
@@ -66,11 +66,24 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
    automatisch auf den sicheren Standard zurueck. Die Problems-Freigabe,
    Editorstand-Pruefung und das manuelle Speichern/Aktivieren bleiben unveraendert.
 
+10. Optional ab 1.0.14: `Help` → `Oje.me` →
+    `Vorschlaege direkt uebernehmen umschalten` und die einmalige Warnung bestaetigen.
+    Nur dann kann Codex mit `eclipse_apply_proposal(editor_id, base_sha256,
+    proposed_text, summary)` den gesamten Text des zuvor gelesenen, noch offenen
+    und beschreibbaren Editors ohne Vorschau ersetzen. `eclipse_show_proposal`
+    zeigt weiterhin die normale Vorschau. Die Direktuebernahme meldet erst
+    `applied_to_buffer`, wenn der Editorpuffer geaendert wurde; sonst `failed`
+    mit Grund wie `direct_apply_disabled`, `editor_changed` oder
+    `editor_read_only`. `queued` ist keine Erfolgsbestaetigung. Der Modus gilt
+    nur fuer die aktive Lesesitzung, ist standardmaessig aus und steht als
+    `DIREKTUEBERNAHME AKTIV` im Fenstertitel. Er speichert/aktiviert nichts in SAP.
+
 ## Grenzen und Absicherung
 
 - Kein Dateiinhalts-Scan, keine beliebigen Dateisystempfade, keine Binaerdateien,
-  kein automatischer SAP-Zugriff. Die einzige Schreibfunktion ist die explizite
-  lokale Uebernahme in den geoeffneten Editorpuffer. Der Vergleich markiert
+  kein automatischer SAP-Zugriff. Ohne gesonderten lokalen Sitzungsmodus bleibt
+  die einzige Schreibfunktion die explizite lokale Uebernahme in den geoeffneten
+  Editorpuffer. Der Vergleich markiert
   Aenderungen noch nicht zeilenweise.
 - Der Problem-Abruf liest ausschliesslich Eclipse-Problem-Marker im Workspace;
   er liest keine Dateien und keine Eclipse-Error-Logs. SAP-ADT-Meldungen, die

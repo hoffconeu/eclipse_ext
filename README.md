@@ -68,6 +68,13 @@ Version 1.0.13 bietet waehrend einer aktiven Lesesitzung unter `Help` →
 ohne zweite Nachfrage nach dem manuellen Vorschlags-Uebernahme-Klick. Der
 Modus ist standardmaessig aus und endet beim Stoppen oder Neustart.
 
+Version 1.0.14 ergaenzt einen separaten, standardmaessig ausgeschalteten
+Sitzungsmodus fuer direkte Vorschlagsuebernahme ohne Vorschau. Erst nach
+lokaler Aktivierung kann `eclipse_apply_proposal` einen zuvor gelesenen,
+unveraenderten und beschreibbaren Editorpuffer ersetzen. Der Rueckkanal
+meldet `applied_to_buffer` erst nach der Aenderung. Speichern und Aktivieren
+in SAP bleiben manuell; `eclipse_show_proposal` zeigt weiterhin die Vorschau.
+
 Automatisches Zurueckschreiben in SAP ist nicht vorgesehen. Die
 Java-Verschluesselungsroutine mit Public-Key-Fingerprint-Pruefung wird von
 der lesenden 1.0.5-Bruecke genutzt; der alte Python-Entschluesseler fuer den

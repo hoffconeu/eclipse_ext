@@ -29,7 +29,8 @@ public final class BridgeHandler extends AbstractHandler {
                     "Codex darf ALLE aktuell und spaeter geoeffneten Texteditoren auflisten und deren Inhalt"
                         + " auf Anfrage lesen, auch ungespeicherte Aenderungen. Codex kann waehrend der Sitzung"
                         + " verschluesselte Textvorschlaege fuer zuvor gelesene Editoren senden."
-                        + " Die Vorschlaege koennen nur nach lokalem Klick in den offenen Editorpuffer uebernommen werden."
+                        + " Vorschlaege erfordern normalerweise einen lokalen Uebernahme-Klick."
+                        + " Ein separater, ausdruecklich aktivierbarer Sitzungsmodus erlaubt direkte Uebernahme ohne Vorschau."
                         + " Codex kann ADT-Objektlinks zum Oeffnen anbieten; normalerweise braucht jeder Link eine eigene Bestaetigung."
                         + " Der separat aktivierbare Sitzungsmodus laesst diese Bestaetigung und die zweite Nachfrage bei der Vorschlagsuebernahme aus."
                         + " Problem-Marker aus dem gesamten Workspace sind nur nach zusaetzlicher Bestaetigung je Abruf lesbar."
@@ -47,6 +48,26 @@ public final class BridgeHandler extends AbstractHandler {
             } else if (command.endsWith(".stopBridge")) {
                 bridge.stop();
                 MessageDialog.openInformation(HandlerUtil.getActiveShell(event), "OJE Codex", "Lesezugriff beendet.");
+            } else if (command.endsWith(".toggleDirectApply")) {
+                if (!bridge.isActive()) throw new IllegalStateException("Bitte zuerst den Codex-Lesezugriff starten.");
+                if (bridge.directlyApplies()) {
+                    bridge.setDirectApply(false);
+                    MessageDialog.openInformation(HandlerUtil.getActiveShell(event), "OJE Codex",
+                        "Direktuebernahme ausgeschaltet. Vorschlaege brauchen wieder die lokale Vorschau.");
+                } else if (MessageDialog.openConfirm(HandlerUtil.getActiveShell(event),
+                    "OJE Codex: Direktuebernahme fuer diese Sitzung einschalten?",
+                    "Ein gesonderter Direktuebernahme-Aufruf von Codex ersetzt dann den gesamten Text eines zuvor"
+                        + " gelesenen, noch offenen und beschreibbaren Editors OHNE Vorschaufenster oder weitere Nachfrage."
+                        + " Editor-ID und Ausgangspruefsumme werden vor jeder Aenderung geprueft."
+                        + " Bereits von dir vorgenommene Aenderungen blockieren eine veraltete Uebernahme."
+                        + " Eclipse speichert oder aktiviert den Code NICHT in SAP."
+                        + " Normale Vorschlaege zeigen weiterhin die Vorschau."
+                        + "\n\nDer Modus endet beim Stoppen des Lesezugriffs oder Eclipse-Neustart."
+                        + " Im Fenstertitel steht dann 'DIREKTUEBERNAHME AKTIV'. Jetzt einschalten?")) {
+                    bridge.setDirectApply(true);
+                    MessageDialog.openInformation(HandlerUtil.getActiveShell(event), "OJE Codex",
+                        "Direktuebernahme fuer diese Sitzung aktiv. Speichern und Aktivieren in SAP bleiben manuell.");
+                }
             } else if (command.endsWith(".toggleConfirmations")) {
                 if (!bridge.isActive()) throw new IllegalStateException("Bitte zuerst den Codex-Lesezugriff starten.");
                 if (bridge.skipsConfirmations()) {
