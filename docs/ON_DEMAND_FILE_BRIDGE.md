@@ -1,4 +1,4 @@
-# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker und ADT-Links (1.0.14)
+# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker, ATC und ADT-Links (1.0.15)
 
 Hinweis zu 1.0.12: `eclipse_list_open_editors` liefert zusaetzlich Editor- und
 Input-Typ, Workbench-Editor-ID sowie (falls verfuegbar) Input-URI. Diese
@@ -39,9 +39,8 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
    `expired` und `session_stopped` sind moeglich. Die Statusantwort bestaetigt
    keine Uebernahme des Vorschlags in den Editor.
 6. Mit `eclipse_read_problems` kann Codex die Problem-Marker des gesamten
-   Eclipse-Workspace anfragen. Eclipse fragt **bei jedem Abruf gesondert** nach
-   Bestaetigung und zeigt zuvor die Anzahl von Fehlern, Warnungen und Infos.
-   Danach werden Beschreibung, Workspace-Pfad, Zeile, Position und Schweregrad
+   Eclipse-Workspace waehrend der lokal gestarteten Lesesitzung ohne erneute
+   Nachfrage anfragen. Es werden Beschreibung, Workspace-Pfad, Zeile, Position und Schweregrad
    verschluesselt uebertragen. Individuelle Filter der Problems-Ansicht werden
    nicht nachgebildet; der Abruf kann groesser sein als die sichtbare Liste.
    Bei mehr als 500 Markern oder mehr als 1 MiB Antwort gibt es einen Fehler
@@ -63,8 +62,8 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
    entfaellt die zweite Nachfrage nach dem lokalen Uebernahme-Klick. Der
    Fenstertitel zeigt `LINKS/VORSCHLAG OHNE FRAGE`. Derselbe Menuepunkt
    schaltet die Nachfragen wieder ein. Stoppen oder Neustart setzt den Modus
-   automatisch auf den sicheren Standard zurueck. Die Problems-Freigabe,
-   Editorstand-Pruefung und das manuelle Speichern/Aktivieren bleiben unveraendert.
+   automatisch auf den sicheren Standard zurueck. Die Editorstand-Pruefung
+   und das manuelle Speichern/Aktivieren bleiben unveraendert.
 
 10. Optional ab 1.0.14: `Help` → `Oje.me` →
     `Vorschlaege direkt uebernehmen umschalten` und die einmalige Warnung bestaetigen.
@@ -78,10 +77,24 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
     nur fuer die aktive Lesesitzung, ist standardmaessig aus und steht als
     `DIREKTUEBERNAHME AKTIV` im Fenstertitel. Er speichert/aktiviert nichts in SAP.
 
+11. Ab 1.0.15: `eclipse_start_atc(editor_id)` startet nach einer eigenen lokalen
+    Bestaetigung den in Eclipse registrierten `Run As / ABAP Test Cockpit`-Shortcut
+    fuer einen offenen, gespeicherten ADT-Editor. Die Antwort enthaelt eine
+    sitzungsgebundene `runId`. `eclipse_atc_status(run_id)` beobachtet zugehoerige
+    Eclipse-Jobs; `eclipse_atc_results(run_id)` liest die Problems-Marker im
+    Objektordner mit Kurztext, Markertyp und vorhandenen Detailattributen.
+    `job_finished` bestaetigt nur den beobachteten Eclipse-Jobabschluss, nicht
+    zwingend einen erfolgreichen ATC-Lauf im SAP-System. `unknown` bedeutet,
+    dass kein ATC-Job sicher erkannt wurde. Bei `complete: false` sind die
+    Ergebnisse vorlaeufig. Andere Problem-Marker im Objektordner koennen
+    enthalten sein; SAP-Langtexte, die erst in der ATC-Ansicht nachgeladen
+    werden, stehen moeglicherweise nicht in den Marker-Attributen.
+
 ## Grenzen und Absicherung
 
 - Kein Dateiinhalts-Scan, keine beliebigen Dateisystempfade, keine Binaerdateien,
-  kein automatischer SAP-Zugriff. Ohne gesonderten lokalen Sitzungsmodus bleibt
+  kein automatisches SAP-Schreiben. Ein ATC-Lauf erfordert eine eigene lokale
+  Bestaetigung. Ohne gesonderten lokalen Sitzungsmodus bleibt
   die einzige Schreibfunktion die explizite lokale Uebernahme in den geoeffneten
   Editorpuffer. Der Vergleich markiert
   Aenderungen noch nicht zeilenweise.

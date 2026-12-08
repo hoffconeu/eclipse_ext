@@ -21,7 +21,7 @@ async function resultFor(id) {
   if (result.status === 'pending') return {status: 'pending', request_id: id};
   if (result.status !== 'approved') return {status: result.status};
   const plain = decryptEnvelope(result.envelope, recipientKey);
-  if (plain.requestId !== id || !['list', 'read', 'problems', 'error'].includes(plain.kind))
+  if (plain.requestId !== id || !['list', 'read', 'problems', 'atc-start', 'atc-status', 'atc-results', 'error'].includes(plain.kind))
     throw new Error('Response did not match request');
   return plain;
 }
@@ -40,7 +40,8 @@ async function waitForDelivery(id) {
 }
 
 async function requested(kind, editorId) {
-  const created = await api('request', {kind, editorId});
+  const created = await api('request', kind === 'atc-status' || kind === 'atc-results'
+    ? {kind, runId: editorId} : {kind, editorId});
   for (let i = 0; i < 12; i++) {
     await new Promise(resolve => setTimeout(resolve, 1000));
     const result = await resultFor(created.id);
@@ -53,7 +54,10 @@ const tools = [
   {name: 'eclipse_connection_status', description: 'Prueft, ob in Eclipse eine ausdruecklich freigegebene Lesesitzung aktiv ist.', inputSchema: {type: 'object', properties: {}}},
   {name: 'eclipse_list_open_editors', description: 'Listet aktuell geoeffnete lesbare Texteditoren der freigegebenen Eclipse-Sitzung; uebertraegt keinen Inhalt.', inputSchema: {type: 'object', properties: {}}},
   {name: 'eclipse_read_editor', description: 'Liest genau einen zuvor gelisteten offenen Texteditor, einschliesslich ungespeicherter Aenderungen; maximal 1 MiB.', inputSchema: {type: 'object', properties: {editor_id: {type: 'string'}}, required: ['editor_id']}},
-  {name: 'eclipse_read_problems', description: 'Liest Eclipse-Problem-Marker (Fehler, Warnungen, Infos) aus dem Workspace nur nach gesonderter Bestaetigung in Eclipse. Ansichtsfilter werden nicht nachgebildet; maximal 500 Marker und 1 MiB.', inputSchema: {type: 'object', properties: {}}},
+  {name: 'eclipse_read_problems', description: 'Liest Problem-Marker (Fehler, Warnungen, Infos) aus dem Workspace ohne weitere Rueckfrage waehrend der lokal gestarteten Lesesitzung. Ansichtsfilter werden nicht nachgebildet; maximal 500 Marker und 1 MiB.', inputSchema: {type: 'object', properties: {}}},
+  {name: 'eclipse_start_atc', description: 'Startet fuer einen geoeffneten, gespeicherten ADT-Editor den vorhandenen Run-As-ATC-Befehl nach lokaler Bestaetigung. Gibt eine sitzungsgebundene run_id zurueck.', inputSchema: {type: 'object', properties: {editor_id: {type: 'string'}}, required: ['editor_id']}},
+  {name: 'eclipse_atc_status', description: 'Fragt den beobachteten Eclipse-Jobstatus eines gestarteten ATC-Laufs ab. unknown bedeutet: kein ATC-Job wurde sicher erkannt.', inputSchema: {type: 'object', properties: {run_id: {type: 'string'}}, required: ['run_id']}},
+  {name: 'eclipse_atc_results', description: 'Liest die Problems-Marker des geprüften ADT-Objekts, inklusive Kurztext und vorhandener Detailattribute. complete ist nur bei beobachtetem Jobabschluss true; es können auch andere Problems-Marker enthalten sein.', inputSchema: {type: 'object', properties: {run_id: {type: 'string'}}, required: ['run_id']}},
   {name: 'eclipse_get_result', description: 'Holt das Ergebnis einer noch laufenden Leseanfrage oder den Zustellstatus eines Vorschlags anhand seiner request_id.', inputSchema: {type: 'object', properties: {request_id: {type: 'string'}}, required: ['request_id']}},
   {name: 'eclipse_get_delivery_status', description: 'Prueft, ob ein Vorschlag angezeigt oder direkt in den Editorpuffer uebernommen wurde oder warum die Zustellung scheiterte.', inputSchema: {type: 'object', properties: {delivery_id: {type: 'string'}}, required: ['delivery_id']}},
   {name: 'eclipse_show_proposal', description: 'Sendet einen Ende-zu-Ende-verschluesselten Textvorschlag fuer einen zuvor gelesenen Editor an Eclipse. Uebernahme in den Editorpuffer nur nach lokalem Klick und Bestaetigung; keine SAP-Speicherung.', inputSchema: {type: 'object', properties: {editor_id: {type: 'string'}, base_sha256: {type: 'string'}, proposed_text: {type: 'string'}, summary: {type: 'string'}}, required: ['editor_id', 'base_sha256', 'proposed_text']}},
@@ -79,6 +83,13 @@ async function tool(name, args) {
       if (!/^[a-f0-9]{32}$/.test(args.editor_id || '')) throw new Error('Invalid editor id');
       return requested('read', args.editor_id);
     case 'eclipse_read_problems': return requested('problems');
+    case 'eclipse_start_atc':
+      if (!/^[a-f0-9]{32}$/.test(args.editor_id || '')) throw new Error('Invalid editor id');
+      return requested('atc-start', args.editor_id);
+    case 'eclipse_atc_status':
+    case 'eclipse_atc_results':
+      if (!/^[a-f0-9-]{36}$/.test(args.run_id || '')) throw new Error('Invalid run id');
+      return requested(name === 'eclipse_atc_status' ? 'atc-status' : 'atc-results', args.run_id);
     case 'eclipse_open_adt_link': {
       if (!validAdtLink(args.adt_link)) throw new Error('Invalid ADT link');
       const key = await api('proposal-key');

@@ -75,6 +75,14 @@ unveraenderten und beschreibbaren Editorpuffer ersetzen. Der Rueckkanal
 meldet `applied_to_buffer` erst nach der Aenderung. Speichern und Aktivieren
 in SAP bleiben manuell; `eclipse_show_proposal` zeigt weiterhin die Vorschau.
 
+Version 1.0.15 ergaenzt einen lokal bestaetigten ATC-Start fuer einen offenen,
+gespeicherten ADT-Editor sowie getrennte Status- und Ergebnisabfragen.
+Ergebnisse kommen aus den Problems-Markern des Objektordners; enthalten sind
+Kurzbeschreibung und vorhandene Detailattribute. Das Ende eines beobachteten
+Eclipse-ATC-Jobs ist noch keine SAP-seitige Erfolgsbestaetigung. Die allgemeine
+Problems-Abfrage braucht waehrend der gestarteten Lesesitzung keine weitere
+Einzelbestaetigung mehr. Details: [docs/ON_DEMAND_FILE_BRIDGE.md](docs/ON_DEMAND_FILE_BRIDGE.md).
+
 Automatisches Zurueckschreiben in SAP ist nicht vorgesehen. Die
 Java-Verschluesselungsroutine mit Public-Key-Fingerprint-Pruefung wird von
 der lesenden 1.0.5-Bruecke genutzt; der alte Python-Entschluesseler fuer den
@@ -113,11 +121,11 @@ Die derzeitige Update-Site lautet:
 https://eclipse-ext.pages.dev/repository/
 ```
 
-Das Plug-in-Artefakt der Version 1.0.14 ist zusaetzlich als unveraenderter
+Das Plug-in-Artefakt der Version 1.0.15 ist zusaetzlich als unveraenderter
 Binaerdownload mit `.txt`-Endung erreichbar:
-`https://eclipse-ext.pages.dev/oje-eclipse-plugin-1.0.14.txt`.
-Fuer den Originalnamen in `com.oje.eclipse.hello_1.0.14.202612081010.jar`
-umbenennen. SHA-256: `82b31fe8fb081a82afb6ada5d27a208cda95d84b268ec8e59e5bea40e909b33f`.
+`https://eclipse-ext.pages.dev/oje-eclipse-plugin-1.0.15.txt`.
+Fuer den Originalnamen in `com.oje.eclipse.hello_1.0.15.202612081159.jar`
+umbenennen. SHA-256: `6c518a368188c7271ea610039f7120912913dd906d53aef4448a7706559ab4f8`.
 Die einzelne JAR ersetzt keine vollstaendige p2-Installation.
 
 Die bisherige Origin-Adresse `https://ext.oje.me/repository/` bleibt als
@@ -134,11 +142,11 @@ Fuer eine lokale Installation kann die aktuelle Update-Site als ZIP geladen
 und in Eclipse ueber `Add...` -> `Archive...` ausgewaehlt werden:
 
 ```text
-https://eclipse-ext.pages.dev/oje-eclipse-update-site-1.0.14.zip
+https://eclipse-ext.pages.dev/oje-eclipse-update-site-1.0.15.zip
 ```
 
-Das ZIP enthaelt p2-Metadaten, Plug-in und Feature der Version 1.0.14.
-SHA-256: `b22860fe41a62700a645cd10acc1915e62328a67e07c77941aeb848fbd717871`.
+Das ZIP enthaelt p2-Metadaten, Plug-in und Feature der Version 1.0.15.
+SHA-256: `cd1b1f457acf3d41ec4272102e5472a3a58cbe158ac1a80eb4ff2b7faea148b5`.
 Die aeltere GitHub-Raw-ZIP kann einen anderen Stand enthalten.
 
 Freigegebene Fehlermeldungen, Logs und Screenshots koennen ueber den durch

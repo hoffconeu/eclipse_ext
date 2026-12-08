@@ -70,6 +70,7 @@ public final class BridgeClient {
         Thread thread = new Thread(r, "OJE Codex bridge poll"); thread.setDaemon(true); return thread;
     });
     private final Map<IEditorPart, String> editorIds = new IdentityHashMap<>();
+    private final AtcRuns atcRuns = new AtcRuns();
     private volatile boolean active;
     private volatile boolean skipConfirmations;
     private volatile boolean directApply;
@@ -145,6 +146,7 @@ public final class BridgeClient {
         directApply = false;
         proposalPrivate = null;
         seenProposals.clear();
+        atcRuns.clear();
         if (polling != null) polling.cancel(false);
         Display.getDefault().syncExec(this::updateTitles);
         if (deviceId != null && devicePrivate != null) {
@@ -199,7 +201,22 @@ public final class BridgeClient {
                 result[0] = captureProblems(id);
                 return;
             }
+            if (fields.length == 3 && ("atc-status".equals(fields[1]) || "atc-results".equals(fields[1]))) {
+                result[0] = captureAtc(id, fields[1], fields[2]);
+                return;
+            }
             List<Editor> open = openEditors();
+            if (fields.length == 3 && "atc-start".equals(fields[1])) {
+                for (Editor editor : open) if (editor.id.equals(fields[2])) {
+                    String outcome = atcRuns.start(editor.part);
+                    result[0] = outcome.matches("[a-f0-9-]{36}")
+                        ? "{\"requestId\":" + quote(id) + ",\"kind\":\"atc-start\",\"runId\":" + quote(outcome) + "}"
+                        : error(id, outcome);
+                    return;
+                }
+                result[0] = error(id, "editor_closed_or_unreadable");
+                return;
+            }
             if (fields.length == 2 && "list".equals(fields[1])) {
                 StringBuilder json = new StringBuilder("{\"requestId\":").append(quote(id))
                     .append(",\"kind\":\"list\",\"items\":[");
@@ -249,13 +266,6 @@ public final class BridgeClient {
                 else if (severity == IMarker.SEVERITY_WARNING) warnings++;
                 else infos++;
             }
-            Shell shell = Display.getDefault().getActiveShell();
-            if (!MessageDialog.openConfirm(shell, "Oje.me: Problems freigeben?",
-                "Codex moechte die Problem-Marker aus dem gesamten Eclipse-Workspace lesen: "
-                    + errors + " Fehler, " + warnings + " Warnungen, " + infos + " Infos. "
-                    + "Dabei werden Beschreibung, Workspace-Pfad und Position verschluesselt uebertragen. "
-                    + "Die Filter der Problems-Ansicht werden nicht beruecksichtigt. Jetzt einmalig freigeben?"))
-                return error(id, "denied");
             if (!active) return error(id, "session_stopped");
             StringBuilder json = new StringBuilder("{\"requestId\":").append(quote(id))
                 .append(",\"kind\":\"problems\",\"errors\":").append(errors)
@@ -263,18 +273,54 @@ public final class BridgeClient {
                 .append(",\"items\":[");
             for (IMarker marker : markers) {
                 if (json.charAt(json.length() - 1) != '[') json.append(',');
-                json.append("{\"severity\":")
-                    .append(marker.getAttribute(IMarker.SEVERITY, IMarker.SEVERITY_INFO))
-                    .append(",\"message\":").append(quote(marker.getAttribute(IMarker.MESSAGE, "")))
-                    .append(",\"resource\":").append(quote(marker.getResource().getFullPath().toString()))
-                    .append(",\"line\":").append(marker.getAttribute(IMarker.LINE_NUMBER, -1))
-                    .append(",\"location\":").append(quote(marker.getAttribute(IMarker.LOCATION, "")))
-                    .append('}');
+                appendMarker(json, marker);
             }
             return json.append("]}").toString();
         } catch (CoreException failure) {
             return error(id, "problems_unavailable");
         }
+    }
+
+    private String captureAtc(String id, String kind, String runId) {
+        String state = atcRuns.status(runId);
+        if (state == null) return error(id, "atc_run_not_found_in_session");
+        StringBuilder json = new StringBuilder("{\"requestId\":").append(quote(id))
+            .append(",\"kind\":").append(quote(kind))
+            .append(",\"runId\":").append(quote(runId))
+            .append(",\"status\":").append(quote(state));
+        if ("atc-status".equals(kind)) return json.append('}').toString();
+        try {
+            List<IMarker> markers = atcRuns.markers(runId);
+            if (markers.size() > 500) return error(id, "too_many_atc_markers");
+            json.append(",\"complete\":").append("job_finished".equals(state))
+                .append(",\"source\":\"eclipse_problem_markers\",\"items\":[");
+            for (IMarker marker : markers) {
+                if (json.charAt(json.length() - 1) != '[') json.append(',');
+                appendMarker(json, marker);
+            }
+            return json.append("]}").toString();
+        } catch (CoreException failure) { return error(id, "atc_markers_unavailable"); }
+    }
+
+    private static void appendMarker(StringBuilder json, IMarker marker) throws CoreException {
+        json.append("{\"severity\":")
+            .append(marker.getAttribute(IMarker.SEVERITY, IMarker.SEVERITY_INFO))
+            .append(",\"message\":").append(quote(marker.getAttribute(IMarker.MESSAGE, "")))
+            .append(",\"resource\":").append(quote(marker.getResource().getFullPath().toString()))
+            .append(",\"line\":").append(marker.getAttribute(IMarker.LINE_NUMBER, -1))
+            .append(",\"location\":").append(quote(marker.getAttribute(IMarker.LOCATION, "")))
+            .append(",\"markerType\":").append(quote(marker.getType()))
+            .append(",\"details\":{");
+        for (Map.Entry<String, Object> attribute : marker.getAttributes().entrySet()) {
+            String key = attribute.getKey().toLowerCase(java.util.Locale.ROOT);
+            if (!key.contains("description") && !key.contains("detail") && !key.contains("longtext")
+                && !key.contains("explanation") && !key.contains("documentation")) continue;
+            if (!(attribute.getValue() instanceof String value) || value.isBlank()) continue;
+            if (json.charAt(json.length() - 1) != '{') json.append(',');
+            json.append(quote(attribute.getKey())).append(':').append(quote(value.length() > 8192
+                ? value.substring(0, 8192) : value));
+        }
+        json.append("}}");
     }
 
     private List<Editor> openEditors() {

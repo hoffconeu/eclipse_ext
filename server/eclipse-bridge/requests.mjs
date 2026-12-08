@@ -8,6 +8,10 @@ function validTarget(target) {
   if (!target || typeof target !== 'object') return false;
   if (target.kind === 'list-open-editors') return Object.keys(target).length === 1;
   if (target.kind === 'list-problems') return Object.keys(target).length === 1;
+  if (target.kind === 'atc-start') return Object.keys(target).length === 2
+    && typeof target.id === 'string' && /^[a-f0-9]{32}$/.test(target.id);
+  if (target.kind === 'atc-status' || target.kind === 'atc-results') return Object.keys(target).length === 2
+    && typeof target.id === 'string' && /^[a-f0-9-]{36}$/.test(target.id);
   return target.kind === 'open-editor' && Object.keys(target).length === 2
     && typeof target.id === 'string' && /^[a-f0-9]{32}$/.test(target.id);
 }

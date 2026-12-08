@@ -51,3 +51,20 @@ test('requests expire and reject unsafe editor identifiers', () => {
   assert.deepEqual(requests.pending('d'), []);
   assert.equal(requests.respond({ deviceId: 'd', id, approved: true, envelope }), false);
 });
+
+test('ATC requests are scoped to validated editor and session run ids', () => {
+  const requests = new EclipseReadRequests();
+  const editor = 'a'.repeat(32);
+  const run = '12345678-1234-1234-1234-123456789abc';
+  assert.throws(() => requests.create({sessionId: 's', deviceId: 'd',
+    target: {kind: 'atc-start', id: '../other'}, purpose: 'ATC'}));
+  assert.throws(() => requests.create({sessionId: 's', deviceId: 'd',
+    target: {kind: 'atc-results', id: editor}, purpose: 'ATC'}));
+  for (const target of [{kind: 'atc-start', id: editor},
+    {kind: 'atc-status', id: run}, {kind: 'atc-results', id: run}]) {
+    const {id} = requests.create({sessionId: 's', deviceId: 'd', target, purpose: 'ATC'});
+    assert.equal(requests.pending('d').some(item => item.id === id), true);
+  }
+  requests.cancelSession('s');
+  assert.deepEqual(requests.pending('d'), []);
+});

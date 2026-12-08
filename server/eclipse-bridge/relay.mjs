@@ -126,7 +126,8 @@ const server = createServer(async (req, res) => {
         if (!active.has(id)) return signed(res, 403, 'inactive');
         active.get(id).lastSeen = now();
         const pending = requests.pending(id).map(r => `${r.id}\t${r.target.kind === 'list-open-editors' ? 'list'
-          : r.target.kind === 'list-problems' ? 'problems' : 'read'}${r.target.id ? `\t${r.target.id}` : ''}`);
+          : r.target.kind === 'list-problems' ? 'problems' : r.target.kind === 'open-editor'
+            ? 'read' : r.target.kind}${r.target.id ? `\t${r.target.id}` : ''}`);
         for (const [proposalId, item] of proposals) {
           if (item.deviceId === id && item.sessionId === active.get(id).sessionId && item.expires > now())
             pending.push(`${item.kind === 'open-link' ? 'L' : item.kind === 'apply-proposal' ? 'A' : 'P'}\t${proposalId}\t${item.envelope}`);
@@ -205,9 +206,11 @@ const server = createServer(async (req, res) => {
       if (path === '/local/request' && req.method === 'POST') {
         if (live.length !== 1) return error(res, 409);
         const input = JSON.parse(body.toString('utf8'));
-        if (!['list', 'read', 'problems'].includes(input.kind)) return error(res, 400);
+        if (!['list', 'read', 'problems', 'atc-start', 'atc-status', 'atc-results'].includes(input.kind)) return error(res, 400);
         const target = input.kind === 'list' ? {kind: 'list-open-editors'}
-          : input.kind === 'problems' ? {kind: 'list-problems'} : {kind: 'open-editor', id: input.editorId};
+          : input.kind === 'problems' ? {kind: 'list-problems'}
+          : input.kind === 'read' ? {kind: 'open-editor', id: input.editorId}
+          : {kind: input.kind, id: input.kind === 'atc-start' ? input.editorId : input.runId};
         const sessionId = active.get(live[0]).sessionId;
         const request = requests.create({sessionId, deviceId: live[0], target, purpose: 'Codex-Lesezugriff'});
         requestSessions.set(request.id, sessionId);

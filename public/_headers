@@ -52,3 +52,11 @@
 /oje-eclipse-update-site-1.0.14.zip
     Content-Type: application/zip
     Content-Disposition: attachment; filename="oje-eclipse-update-site-1.0.14.zip"
+
+/oje-eclipse-plugin-1.0.15.txt
+    Content-Type: application/octet-stream
+    Content-Disposition: attachment; filename="oje-eclipse-plugin-1.0.15.txt"
+
+/oje-eclipse-update-site-1.0.15.zip
+    Content-Type: application/zip
+    Content-Disposition: attachment; filename="oje-eclipse-update-site-1.0.15.zip"
