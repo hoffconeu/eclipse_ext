@@ -14,7 +14,9 @@ public final class BridgeHandler extends AbstractHandler {
         BridgeClient bridge = BridgeClient.get();
         try {
             String command = event.getCommand().getId();
-            if (command.endsWith(".pairBridge")) {
+            if (command.endsWith(".settings")) {
+                new BridgeSettingsDialog(HandlerUtil.getActiveShell(event), bridge).open();
+            } else if (command.endsWith(".pairBridge")) {
                 String code = bridge.pair();
                 MessageDialog.openInformation(HandlerUtil.getActiveShell(event), "OJE Codex koppeln",
                     "Oeffne https://eclipse-ext.pages.dev/commands-eclipse-pair.html nach dem Access-Login."

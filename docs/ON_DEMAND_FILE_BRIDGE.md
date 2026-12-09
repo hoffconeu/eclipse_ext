@@ -1,4 +1,4 @@
-# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker, ATC und ADT-Links (1.0.15)
+# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker, ATC und ADT-Links (1.0.16)
 
 Hinweis zu 1.0.12: `eclipse_list_open_editors` liefert zusaetzlich Editor- und
 Input-Typ, Workbench-Editor-ID sowie (falls verfuegbar) Input-URI. Diese
@@ -55,18 +55,18 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
    Die Antwort `queued` bedeutet nur, dass die Anfrage zugestellt wurde, nicht
    dass der Nutzer zugestimmt oder ADT das Objekt geoeffnet hat.
 
-9. Optional ab 1.0.13: `Help` → `Oje.me` →
-   `ADT-Link-/Vorschlags-Nachfragen umschalten` waehrend der aktiven Sitzung
+9. Optional ab 1.0.13, ab 1.0.16 unter `Help` → `Oje.me` → `Einstellungen...`:
+   `ADT-Links und Vorschlagsuebernahme ohne Einzel-Nachfrage` waehrend der aktiven Sitzung
    waehlen und die einmalige Warnung bestaetigen. Dann werden gueltige
    ADT-Links ohne Einzelabfrage an den Linkhandler uebergeben; bei Vorschlaegen
    entfaellt die zweite Nachfrage nach dem lokalen Uebernahme-Klick. Der
-   Fenstertitel zeigt `LINKS/VORSCHLAG OHNE FRAGE`. Derselbe Menuepunkt
+   Fenstertitel zeigt `LINKS/VORSCHLAG OHNE FRAGE`. Dieselbe Option
    schaltet die Nachfragen wieder ein. Stoppen oder Neustart setzt den Modus
    automatisch auf den sicheren Standard zurueck. Die Editorstand-Pruefung
    und das manuelle Speichern/Aktivieren bleiben unveraendert.
 
-10. Optional ab 1.0.14: `Help` → `Oje.me` →
-    `Vorschlaege direkt uebernehmen umschalten` und die einmalige Warnung bestaetigen.
+10. Optional ab 1.0.14, ab 1.0.16 unter `Help` → `Oje.me` → `Einstellungen...`:
+    `Direkte Uebernahme in den Editorpuffer ohne Vorschau erlauben` und die einmalige Warnung bestaetigen.
     Nur dann kann Codex mit `eclipse_apply_proposal(editor_id, base_sha256,
     proposed_text, summary)` den gesamten Text des zuvor gelesenen, noch offenen
     und beschreibbaren Editors ohne Vorschau ersetzen. `eclipse_show_proposal`
@@ -89,6 +89,13 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
     Ergebnisse vorlaeufig. Andere Problem-Marker im Objektordner koennen
     enthalten sein; SAP-Langtexte, die erst in der ATC-Ansicht nachgeladen
     werden, stehen moeglicherweise nicht in den Marker-Attributen.
+
+12. `Help` → `Oje.me` → `Einstellungen...` zeigt die tatsaechlich installierte
+    Plug-in-Version und den Sitzungsstatus. Problems werden waehrend einer aktiven
+    Lesesitzung ohne Einzelabfrage gelesen; der Dialog zum Start der Sitzung
+    ist weiterhin eine einmalige, notwendige Freigabe. Erscheint bei einem
+    Problem-Abruf noch ein eigenes Freigabe-Popup, zuerst die installierte
+    Version pruefen und auf mindestens 1.0.15 aktualisieren.
 
 ## Grenzen und Absicherung
 
