@@ -6,6 +6,7 @@ import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.ui.handlers.HandlerUtil;
+import com.oje.eclipse.hello.views.BridgeControlView;
 
 /** Explicit pairing and session controls; never approves access on startup. */
 public final class BridgeHandler extends AbstractHandler {
@@ -15,7 +16,7 @@ public final class BridgeHandler extends AbstractHandler {
         try {
             String command = event.getCommand().getId();
             if (command.endsWith(".settings")) {
-                new BridgeSettingsDialog(HandlerUtil.getActiveShell(event), bridge).open();
+                HandlerUtil.getActiveWorkbenchWindow(event).getActivePage().showView(BridgeControlView.ID);
             } else if (command.endsWith(".pairBridge")) {
                 String code = bridge.pair();
                 MessageDialog.openInformation(HandlerUtil.getActiveShell(event), "OJE Codex koppeln",

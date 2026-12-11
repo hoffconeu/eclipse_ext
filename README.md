@@ -90,6 +90,13 @@ Problems werden in der aktiven Lesesitzung automatisch gelesen; nur die
 einmalige Freigabe beim Sitzungsstart bleibt erforderlich. Die beiden
 optionalen Modi gelten weiterhin nur fuer die laufende Sitzung.
 
+Version 1.0.17 ersetzt das Einstellungs-Popup durch die andockbare
+`Oje.me-Steuerung`. `Help` → `Oje.me` → `Steuerung oeffnen` oder der
+Toolbar-Knopf oeffnet die Ansicht. Darin liegen Kopplung, Lesezugriff,
+Sitzungsoptionen und lokale Tests. Die normale Bedienung zeigt Status und
+Fehler inline; die ausdrueckliche Startfreigabe und Warnungen fuer riskante
+Optionen sind sichtbare Checkboxen. ATC benoetigt weiter seine eigene Freigabe.
+
 Automatisches Zurueckschreiben in SAP ist nicht vorgesehen. Die
 Java-Verschluesselungsroutine mit Public-Key-Fingerprint-Pruefung wird von
 der lesenden 1.0.5-Bruecke genutzt; der alte Python-Entschluesseler fuer den
@@ -128,11 +135,11 @@ Die derzeitige Update-Site lautet:
 https://eclipse-ext.pages.dev/repository/
 ```
 
-Das Plug-in-Artefakt der Version 1.0.16 ist zusaetzlich als unveraenderter
+Das Plug-in-Artefakt der Version 1.0.17 ist zusaetzlich als unveraenderter
 Binaerdownload mit `.txt`-Endung erreichbar:
-`https://eclipse-ext.pages.dev/oje-eclipse-plugin-1.0.16.txt`.
-Fuer den Originalnamen in `com.oje.eclipse.hello_1.0.16.202612091253.jar`
-umbenennen. SHA-256: `6624c815dbda34cf1c15eefb0cdf42583a14953f4baffcbbe2c4c818cef3334e`.
+`https://eclipse-ext.pages.dev/oje-eclipse-plugin-1.0.17.txt`.
+Fuer den Originalnamen in `com.oje.eclipse.hello_1.0.17.202612110751.jar`
+umbenennen. SHA-256: `b71fa3824a83ec028ece87543fe5957f5aa116e1dfcaaa002c5639b577434ad1`.
 Die einzelne JAR ersetzt keine vollstaendige p2-Installation.
 
 Die bisherige Origin-Adresse `https://ext.oje.me/repository/` bleibt als
@@ -149,11 +156,11 @@ Fuer eine lokale Installation kann die aktuelle Update-Site als ZIP geladen
 und in Eclipse ueber `Add...` -> `Archive...` ausgewaehlt werden:
 
 ```text
-https://eclipse-ext.pages.dev/oje-eclipse-update-site-1.0.16.zip
+https://eclipse-ext.pages.dev/oje-eclipse-update-site-1.0.17.zip
 ```
 
-Das ZIP enthaelt p2-Metadaten, Plug-in und Feature der Version 1.0.16.
-SHA-256: `d7bbf3c5b37e45396d5571af44fcf9fe5b164fd1d0fbc3c2c214a794f1f31e69`.
+Das ZIP enthaelt p2-Metadaten, Plug-in und Feature der Version 1.0.17.
+SHA-256: `93bb17ff43fc522d4000fcc5b29187cb7a19411dc4bac2b6cab5274f696599b6`.
 Die aeltere GitHub-Raw-ZIP kann einen anderen Stand enthalten.
 
 Freigegebene Fehlermeldungen, Logs und Screenshots koennen ueber den durch

@@ -1,4 +1,4 @@
-# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker, ATC und ADT-Links (1.0.16)
+# Eclipse ↔ Codex: Texteditoren, Vorschlaege, Problem-Marker, ATC und ADT-Links (1.0.17)
 
 Hinweis zu 1.0.12: `eclipse_list_open_editors` liefert zusaetzlich Editor- und
 Input-Typ, Workbench-Editor-ID sowie (falls verfuegbar) Input-URI. Diese
@@ -90,12 +90,22 @@ Bereiche werden damit noch nicht vollstaendig gelesen.
     enthalten sein; SAP-Langtexte, die erst in der ATC-Ansicht nachgeladen
     werden, stehen moeglicherweise nicht in den Marker-Attributen.
 
-12. `Help` → `Oje.me` → `Einstellungen...` zeigt die tatsaechlich installierte
+12. Bis 1.0.16 zeigte `Help` → `Oje.me` → `Einstellungen...` die installierte
     Plug-in-Version und den Sitzungsstatus. Problems werden waehrend einer aktiven
     Lesesitzung ohne Einzelabfrage gelesen; der Dialog zum Start der Sitzung
     ist weiterhin eine einmalige, notwendige Freigabe. Erscheint bei einem
     Problem-Abruf noch ein eigenes Freigabe-Popup, zuerst die installierte
     Version pruefen und auf mindestens 1.0.15 aktualisieren.
+
+13. Ab 1.0.17 oeffnet `Help` → `Oje.me` → `Steuerung oeffnen` eine andockbare
+    Ansicht statt des Einstellungsdialogs. Kopplungscode, Lesezugriff,
+    Sitzungsstatus und Optionen sind dort gemeinsam bedienbar. Fuer den
+    Sitzungsstart und die beiden risikoreicheren Optionen sind explizite,
+    nicht gespeicherte Checkboxen erforderlich; Rueckmeldungen erscheinen
+    inline. Die lokalen Tests sind ebenfalls dort erreichbar, zeigen ihre
+    Testergebnisse aber weiterhin in Dialogen. Die ATC-Startfreigabe bleibt
+    unveraendert. Der alte Menuepunkt `Einstellungen...` existiert ab dieser
+    Version nicht mehr.
 
 ## Grenzen und Absicherung
 

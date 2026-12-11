@@ -24,9 +24,18 @@
         <command id="com.oje.eclipse.hello.commands.pairBridge" categoryId="com.oje.eclipse.hello.commands.category" name="Codex-Geraet koppeln"/>
         <command id="com.oje.eclipse.hello.commands.startBridge" categoryId="com.oje.eclipse.hello.commands.category" name="Codex-Lesezugriff starten"/>
         <command id="com.oje.eclipse.hello.commands.stopBridge" categoryId="com.oje.eclipse.hello.commands.category" name="Codex-Lesezugriff stoppen"/>
-        <command id="com.oje.eclipse.hello.commands.settings" categoryId="com.oje.eclipse.hello.commands.category" name="Einstellungen"/>
+        <command id="com.oje.eclipse.hello.commands.settings" categoryId="com.oje.eclipse.hello.commands.category" name="Oje.me-Steuerung oeffnen"/>
         <command id="com.oje.eclipse.hello.commands.toggleConfirmations" categoryId="com.oje.eclipse.hello.commands.category" name="ADT-Link-/Vorschlags-Nachfragen umschalten"/>
         <command id="com.oje.eclipse.hello.commands.toggleDirectApply" categoryId="com.oje.eclipse.hello.commands.category" name="Vorschlaege direkt uebernehmen umschalten"/>
+    </extension>
+
+    <extension point="org.eclipse.ui.views">
+        <category id="com.oje.eclipse.hello.views.category" name="Oje.me"/>
+        <view id="com.oje.eclipse.hello.views.control"
+              name="Oje.me-Steuerung"
+              category="com.oje.eclipse.hello.views.category"
+              class="com.oje.eclipse.hello.views.BridgeControlView"
+              restorable="true"/>
     </extension>
 
     <extension point="org.eclipse.ui.handlers">
@@ -53,22 +62,14 @@
     <extension point="org.eclipse.ui.menus">
         <menuContribution locationURI="menu:help?after=additions">
             <menu id="com.oje.eclipse.hello.helpMenu" label="Oje.me">
-                <command commandId="com.oje.eclipse.hello.commands.pairBridge" label="Codex-Geraet koppeln" style="push"/>
-                <command commandId="com.oje.eclipse.hello.commands.startBridge" label="Codex-Lesezugriff starten" style="push"/>
-                <command commandId="com.oje.eclipse.hello.commands.stopBridge" label="Codex-Lesezugriff stoppen" style="push"/>
-                <command commandId="com.oje.eclipse.hello.commands.settings" label="Einstellungen..." style="push"/>
-                <separator name="com.oje.eclipse.hello.helpMenu.tests"/>
-                <command commandId="com.oje.eclipse.hello.commands.checkSelection" label="ABAP-Auswahl pruefen (lokal)" style="push"/>
-                <command commandId="com.oje.eclipse.hello.commands.cryptoTest" label="Verschluesselungstest (nur Testtext)" style="push"/>
-                <command commandId="com.oje.eclipse.hello.commands.teamsPopupProbe" label="Teams-Popups pruefen (nur lokal)" style="push"/>
-                <command commandId="com.oje.eclipse.hello.commands.sayHello" label="Hello World" style="push"/>
+                <command commandId="com.oje.eclipse.hello.commands.settings" label="Steuerung oeffnen" style="push"/>
             </menu>
         </menuContribution>
         <menuContribution locationURI="toolbar:org.eclipse.ui.main.toolbar?after=additions">
             <toolbar id="com.oje.eclipse.hello.toolbar">
                 <command
-                    commandId="com.oje.eclipse.hello.commands.sayHello"
-                    label="OJE Hello World"
+                    commandId="com.oje.eclipse.hello.commands.settings"
+                    label="Oje.me-Steuerung"
                     style="push"/>
             </toolbar>
         </menuContribution>
